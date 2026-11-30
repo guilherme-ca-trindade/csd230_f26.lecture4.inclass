@@ -41,6 +41,10 @@ jobs:
       - name: Verify backend with H2
         run: |
           chmod +x mvnw
-          ./mvnw -B clean verify
+          # This runner's wget cannot fetch the Maven distribution (fails in ~1s).
+          # mvnw tries wget first and only falls back to curl when wget is absent,
+          # so take it off PATH on this ephemeral runner to force the curl path.
+          if command -v wget >/dev/null; then sudo rm -f "$(command -v wget)"; fi
+          MVNW_VERBOSE=true ./mvnw -B clean verify
       - name: Build the Linux application image
         run: docker build --tag course-app:ci .
